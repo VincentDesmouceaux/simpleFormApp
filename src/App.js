@@ -1,87 +1,118 @@
 import "./App.css";
 import { useState } from "react";
-import Footer from "../src/components/Footer";
-import StepTwo from "../src/components/StepTwo";
+import Footer from "./components/Footer";
+import StepTwo from "./components/StepTwo";
 
 function App() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const handleNameChange = (event) => {
-    const value = event.target.value;
-    setName(value);
-  };
-  const handleEmailChange = (event) => {
-    const value = event.target.value;
-    setEmail(value);
-  };
-  const handlePasswordChange = (event) => {
-    const value = event.target.value;
-    setPassword(value);
-  };
-  const handleConfirmPasswordChange = (event) => {
-    const value = event.target.value;
-    setConfirmPassword(value);
-  };
+  const [errorMessage, setErrorMessage] = useState("");
+  const [showResult, setShowResult] = useState(false);
+
   const handleSubmit = (event) => {
     event.preventDefault();
-    console.log("TEST SUBMIT FORM");
 
-    if (password === confirmPassword) {
-      alert("Données envoyées");
-    } else {
-      setErrorMessage("Les mots de passes sont différents");
+    setErrorMessage("");
+
+    if (!name.trim() || !email.trim() || !password) {
+      setErrorMessage("Tous les champs sont obligatoires");
+      return;
     }
+
+    if (password !== confirmPassword) {
+      setErrorMessage("Les mots de passe sont différents");
+      return;
+    }
+
+    setPassword("");
+    setConfirmPassword("");
+    setShowResult(true);
   };
-  const [errorMessage, setErrorMessage] = useState("");
+
+  const handleEdit = () => {
+    setErrorMessage("");
+    setShowResult(false);
+  };
 
   return (
     <div className="App">
-      <h1>Create account</h1>
-      <form onSubmit={handleSubmit}>
-        <p>Name</p>
-        <input
-          placeholder="Name"
-          type="text"
-          name="name"
-          value={name}
-          onChange={handleNameChange}
-        />
-        <p>Email</p>
-        <input
-          placeholder="Email"
-          type="text"
-          name="email"
-          value={email}
-          onChange={handleEmailChange}
-        />
-        <p>Password</p>
-        <input
-          placeholder="Password"
-          type="password"
-          name="password"
-          value={password}
-          onChange={handlePasswordChange}
-        />
-        <p>Confirm your Password</p>
-        <input
-          placeholder="Confirm your Password"
-          type="password"
-          name="confirm your password"
-          value={confirmPassword}
-          onChange={handleConfirmPasswordChange}
-        />
-        <div>
-          <input className="button" type="submit" value="Register" />
-        </div>
+      {!showResult ? (
+        <>
+          <h1>Create account</h1>
 
-        <p className="erreur">
-          {errorMessage && "Les mots de passes sont différents"}
-        </p>
-      </form>
+          <form onSubmit={handleSubmit}>
+            <p>Name</p>
+            <input
+              placeholder="Name"
+              aria-label="Name"
+              type="text"
+              name="name"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              required
+            />
 
-      <StepTwo name={name} email={email} password={password} />
+            <p>Email</p>
+            <input
+              placeholder="Email"
+              aria-label="Email"
+              type="email"
+              name="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              required
+            />
+
+            <p>Password</p>
+            <input
+              placeholder="Password"
+              aria-label="Password"
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+            />
+
+            <p>Confirm your Password</p>
+            <input
+              placeholder="Confirm your Password"
+              aria-label="Confirm your Password"
+              type="password"
+              name="confirmPassword"
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) =>
+                setConfirmPassword(event.target.value)
+              }
+              required
+            />
+
+            <div>
+              <input
+                className="button"
+                type="submit"
+                value="Register"
+              />
+            </div>
+
+            {errorMessage && (
+              <p className="erreur" role="alert">
+                {errorMessage}
+              </p>
+            )}
+          </form>
+        </>
+      ) : (
+        <StepTwo
+          name={name}
+          email={email}
+          onEdit={handleEdit}
+        />
+      )}
 
       <Footer />
     </div>
